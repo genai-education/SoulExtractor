@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Button Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #2a2a2a;
+        }
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Soul Extractor Button Debug Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="loadTestData()">Load Test Conversation Data</button>
+        <button onclick="testButtonElements()">Test Button Elements</button>
+        <button onclick="testSoulExtractor()">Test SoulExtractor Object</button>
+        <button onclick="testVariantSelection()">Test Variant Selection</button>
+        <button onclick="simulateButtonClick()">Simulate Button Click</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <!-- Include the main SoulExtractor functionality -->
+    <iframe src="SoulExtractor.html" style="display: none;" id="soulExtractorFrame"></iframe>
+
+    <script>
+        let testResults = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+            const logMessage = `[${timestamp}] ${prefix} ${message}`;
+            testResults.push(logMessage);
+            updateResults();
+            console.log(logMessage);
+        }
+        
+        function updateResults() {
+            document.getElementById('results').textContent = testResults.join('\n');
+        }
+        
+        function clearResults() {
+            testResults = [];
+            updateResults();
+        }
+        
+        async function loadTestData() {
+            log('Loading test conversation data...');
+            try {
+                const response = await fetch('test_conversations.json');
+                const testData = await response.json();
+                log(`Loaded ${testData.length} test conversations`, 'success');
+                
+                // Try to access the iframe's content
+                const iframe = document.getElementById('soulExtractorFrame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                
+                if (iframeDoc) {
+                    // Simulate data loading in the main application
+                    const analysisObj = iframeDoc.defaultView.analysis;
+                    if (analysisObj) {
+                        // Convert test data to the expected format
+                        analysisObj.conversations = testData;
+                        analysisObj.memories = testData.map((conv, index) => ({
+                            id: conv.id,
+                            content: `Memory ${index + 1}`,
+                            timestamp: conv.create_time
+                        }));
+                        log(`Set analysis.memories to ${analysisObj.memories.length} items`, 'success');
+                    } else {
+                        log('Could not access analysis object in iframe', 'error');
+                    }
+                } else {
+                    log('Could not access iframe document', 'error');
+                }
+            } catch (error) {
+                log(`Error loading test data: ${error.message}`, 'error');
+            }
+        }
+        
+        function testButtonElements() {
+            log('Testing button elements...');
+            
+            const iframe = document.getElementById('soulExtractorFrame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            
+            if (!iframeDoc) {
+                log('Cannot access iframe document', 'error');
+                return;
+            }
+            
+            const button = iframeDoc.getElementById('startMultiSoulExtraction');
+            if (button) {
+                log('✅ startMultiSoulExtraction button found', 'success');
+                log(`Button onclick: ${button.onclick ? 'attached' : 'not attached'}`);
+                log(`Button disabled: ${button.disabled}`);
+                log(`Button style.display: ${button.style.display}`);
+            } else {
+                log('❌ startMultiSoulExtraction button not found', 'error');
+            }
+            
+            // Check for variant checkboxes
+            const checkboxes = iframeDoc.querySelectorAll('[id^="variant-"]');
+            log(`Found ${checkboxes.length} variant checkboxes`);
+            
+            checkboxes.forEach(cb => {
+                log(`  - ${cb.id}: ${cb.checked ? 'checked' : 'unchecked'}`);
+            });
+        }
+        
+        function testSoulExtractor() {
+            log('Testing SoulExtractor object...');
+            
+            const iframe = document.getElementById('soulExtractorFrame');
+            const iframeWindow = iframe.contentWindow;
+            
+            if (!iframeWindow) {
+                log('Cannot access iframe window', 'error');
+                return;
+            }
+            
+            const soulExtractor = iframeWindow.soulExtractor;
+            if (soulExtractor) {
+                log('✅ soulExtractor object found', 'success');
+                log(`selectedVariants size: ${soulExtractor.selectedVariants ? soulExtractor.selectedVariants.size : 'undefined'}`);
+                log(`soulVariants size: ${soulExtractor.soulVariants ? soulExtractor.soulVariants.size : 'undefined'}`);
+                
+                if (soulExtractor.generateImprint) {
+                    log('✅ generateImprint method exists', 'success');
+                } else {
+                    log('❌ generateImprint method not found', 'error');
+                }
+            } else {
+                log('❌ soulExtractor object not found', 'error');
+            }
+        }
+        
+        function testVariantSelection() {
+            log('Testing variant selection...');
+            
+            const iframe = document.getElementById('soulExtractorFrame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            const iframeWindow = iframe.contentWindow;
+            
+            if (!iframeDoc || !iframeWindow) {
+                log('Cannot access iframe', 'error');
+                return;
+            }
+            
+            // Check and select some variants
+            const checkboxes = iframeDoc.querySelectorAll('[id^="variant-"]');
+            log(`Found ${checkboxes.length} variant checkboxes`);
+            
+            // Select first 3 checkboxes
+            for (let i = 0; i < Math.min(3, checkboxes.length); i++) {
+                checkboxes[i].checked = true;
+                log(`Selected ${checkboxes[i].id}`);
+            }
+            
+            // Call updateSelectedVariants if it exists
+            if (iframeWindow.updateSelectedVariants) {
+                try {
+                    iframeWindow.updateSelectedVariants();
+                    log('✅ updateSelectedVariants called successfully', 'success');
+                    
+                    const soulExtractor = iframeWindow.soulExtractor;
+                    if (soulExtractor && soulExtractor.selectedVariants) {
+                        log(`Selected variants: ${Array.from(soulExtractor.selectedVariants).join(', ')}`);
+                    }
+                } catch (error) {
+                    log(`Error calling updateSelectedVariants: ${error.message}`, 'error');
+                }
+            } else {
+                log('updateSelectedVariants function not found', 'error');
+            }
+        }
+        
+        function simulateButtonClick() {
+            log('Simulating button click...');
+            
+            const iframe = document.getElementById('soulExtractorFrame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            
+            if (!iframeDoc) {
+                log('Cannot access iframe document', 'error');
+                return;
+            }
+            
+            const button = iframeDoc.getElementById('startMultiSoulExtraction');
+            if (button) {
+                log('Clicking button...');
+                try {
+                    button.click();
+                    log('✅ Button click executed', 'success');
+                } catch (error) {
+                    log(`Error clicking button: ${error.message}`, 'error');
+                }
+            } else {
+                log('Button not found', 'error');
+            }
+        }
+        
+        // Auto-load iframe when page loads
+        window.onload = function() {
+            log('Debug test page loaded');
+            setTimeout(() => {
+                log('Iframe should be loaded now');
+            }, 2000);
+        };
+    </script>
+</body>
+</html>

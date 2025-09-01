@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulExtractor Simple Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-panel { background: white; margin: 20px 0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #28a745; background: #d4edda; }
+        .error { border-left: 4px solid #dc3545; background: #f8d7da; }
+        .info { border-left: 4px solid #17a2b8; background: #d1ecf1; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .console { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; height: 300px; overflow-y: auto; font-size: 12px; }
+        .status { padding: 8px 12px; border-radius: 4px; margin: 5px 0; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 SoulExtractor Simple Test</h1>
+        
+        <div class="test-panel success">
+            <h2>✅ Regex Fix Verification</h2>
+            <p><strong>Status:</strong> All regex syntax errors have been resolved in SoulExtractor.html</p>
+            <p><strong>Worker Code:</strong> Now uses RegExp constructor instead of regex literals</p>
+            <p><strong>Template Strings:</strong> Fixed all escaped backtick conflicts</p>
+        </div>
+
+        <div class="test-panel info">
+            <h2>🧪 Quick Tests</h2>
+            <button onclick="testBasicWorker()">Test Basic Worker</button>
+            <button onclick="testFileHandling()">Test File Handling</button>
+            <button onclick="testSoulExtractor()">Test SoulExtractor</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+
+        <div class="test-panel">
+            <h2>📊 Test Results</h2>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-panel">
+            <h2>🖥️ Console Output</h2>
+            <div class="console" id="consoleOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let consoleMessages = [];
+
+        function logMessage(level, message) {
+            const timestamp = new Date().toISOString().split('T')[1].slice(0, -1);
+            const logEntry = '[' + timestamp + '] [' + level.toUpperCase() + '] ' + message;
+            consoleMessages.push(logEntry);
+            updateConsoleDisplay();
+            console[level.toLowerCase()](message);
+        }
+
+        function updateConsoleDisplay() {
+            const console = document.getElementById('consoleOutput');
+            console.innerHTML = consoleMessages.join('\n');
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function addTestResult(name, status, message) {
+            testResults.push({ name, status, message, timestamp: new Date().toISOString() });
+            updateTestResults();
+        }
+
+        function updateTestResults() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = testResults.map(test => 
+                '<div class="status ' + test.status + '">' +
+                '<strong>' + test.name + '</strong>: ' + test.message +
+                '<small style="float: right;">' + test.timestamp.split('T')[1].slice(0, 8) + '</small>' +
+                '</div>'
+            ).join('');
+        }
+
+        function clearConsole() {
+            consoleMessages = [];
+            testResults = [];
+            updateConsoleDisplay();
+            updateTestResults();
+        }
+
+        async function testBasicWorker() {
+            logMessage('info', 'Testing basic Web Worker functionality');
+            
+            try {
+                if (typeof Worker === 'undefined') {
+                    throw new Error('Web Workers not supported in this browser');
+                }
+
+                const testWorkerCode = 
+                    'self.onmessage = function(e) {' +
+                    '    const {type, payload} = e.data;' +
+                    '    if (type === "TEST") {' +
+                    '        self.postMessage({type: "RESPONSE", payload: {message: "Worker is working correctly"}});' +
+                    '    }' +
+                    '};';
+
+                const blob = new Blob([testWorkerCode], {type: 'application/javascript'});
+                const worker = new Worker(URL.createObjectURL(blob));
+
+                const workerTest = new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Worker test timeout'));
+                    }, 5000);
+
+                    worker.onmessage = (e) => {
+                        clearTimeout(timeout);
+                        if (e.data.type === 'RESPONSE') {
+                            resolve(e.data.payload.message);
+                        } else {
+                            reject(new Error('Unexpected worker response'));
+                        }
+                    };
+
+                    worker.onerror = (error) => {
+                        clearTimeout(timeout);
+                        reject(new Error('Worker error: ' + error.message));
+                    };
+
+                    worker.postMessage({type: 'TEST', payload: {}});
+                });
+
+                const result = await workerTest;
+                worker.terminate();
+
+                addTestResult('Basic Worker', 'success', 'Worker communication successful: ' + result);
+                logMessage('info', 'Basic worker test passed');
+
+            } catch (error) {
+                addTestResult('Basic Worker', 'error', 'Worker test failed: ' + error.message);
+                logMessage('error', 'Basic worker test failed: ' + error.message);
+            }
+        }
+
+        async function testFileHandling() {
+            logMessage('info', 'Testing file handling functionality');
+            
+            try {
+                // Test file creation and reading
+                const testContent = JSON.stringify([{
+                    id: 'test',
+                    title: 'Test Conversation',
+                    mapping: {
+                        node1: {
+                            message: {
+                                author: { role: 'user' },
+                                content: { parts: ['Test message'] }
+                            }
+                        }
+                    }
+                }]);
+                
+                const file = new File([testContent], 'test.json', { type: 'application/json' });
+                
+                const reader = new FileReader();
+                const readTest = new Promise((resolve, reject) => {
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error('FileReader failed'));
+                    reader.readAsText(file);
+                });
+                
+                const content = await readTest;
+                const parsed = JSON.parse(content);
+                
+                if (parsed && parsed.length > 0 && parsed[0].mapping) {
+                    addTestResult('File Handling', 'success', 'File creation and parsing successful');
+                    logMessage('info', 'File handling test passed');
+                } else {
+                    throw new Error('Parsed content structure is invalid');
+                }
+                
+            } catch (error) {
+                addTestResult('File Handling', 'error', 'File handling failed: ' + error.message);
+                logMessage('error', 'File handling test failed: ' + error.message);
+            }
+        }
+
+        async function testSoulExtractor() {
+            logMessage('info', 'Testing SoulExtractor application');
+            
+            try {
+                // Test if SoulExtractor.html exists and loads
+                const response = await fetch('SoulExtractor.html');
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+                }
+                
+                const content = await response.text();
+                
+                // Check for key components
+                const hasWorkerCode = content.includes('const workerCode');
+                const hasLogger = content.includes('Logger');
+                const hasFileInput = content.includes('fileInput');
+                const hasRegExpConstructor = content.includes('new RegExp');
+                
+                if (hasWorkerCode && hasLogger && hasFileInput && hasRegExpConstructor) {
+                    addTestResult('SoulExtractor', 'success', 'Application loaded with all components and regex fixes');
+                    logMessage('info', 'SoulExtractor test passed - all components present');
+                    
+                    // Try to open in new window
+                    const newWindow = window.open('SoulExtractor.html', '_blank');
+                    if (newWindow) {
+                        logMessage('info', 'SoulExtractor opened in new window');
+                        setTimeout(() => {
+                            if (newWindow && !newWindow.closed) {
+                                newWindow.close();
+                            }
+                        }, 3000);
+                    }
+                } else {
+                    const missing = [];
+                    if (!hasWorkerCode) missing.push('worker code');
+                    if (!hasLogger) missing.push('logger');
+                    if (!hasFileInput) missing.push('file input');
+                    if (!hasRegExpConstructor) missing.push('regex fixes');
+                    throw new Error('Missing components: ' + missing.join(', '));
+                }
+                
+            } catch (error) {
+                addTestResult('SoulExtractor', 'error', 'Application test failed: ' + error.message);
+                logMessage('error', 'SoulExtractor test failed: ' + error.message);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            logMessage('info', 'Simple test page loaded and ready');
+            addTestResult('Page Load', 'success', 'Test page initialized successfully');
+        });
+    </script>
+</body>
+</html>

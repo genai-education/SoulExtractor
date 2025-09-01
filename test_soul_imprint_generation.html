@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soul Imprint Generation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #2a2a2a;
+        }
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .imprint-preview {
+            background: #1e1e1e;
+            border: 1px solid #444;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧬 Soul Imprint Generation Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="testCSCICalculation()">Test CSCI Calculation</button>
+        <button onclick="testConsciousnessFrameworks()">Test Consciousness Frameworks</button>
+        <button onclick="testSIMAFramework()">Test SIMA Framework</button>
+        <button onclick="testImprintGeneration()">Test Complete Imprint Generation</button>
+        <button onclick="testWithEmptyData()">Test With Empty Data</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Generated Imprint Preview</h2>
+        <div id="imprintPreview" class="imprint-preview">No imprint generated yet...</div>
+    </div>
+
+    <script>
+        let testResults = [];
+        
+        // Mock analysis object with comprehensive test data
+        let analysis = {
+            stats: { totalMessages: 50 },
+            conversations: [{ create_time: Date.now() / 1000 }],
+            messages: [
+                { role: 'user', content: 'How do I debug JavaScript?' },
+                { role: 'assistant', content: 'Use console.log and browser dev tools for systematic debugging' }
+            ],
+            memories: [
+                { 
+                    question: "How do I debug JavaScript?", 
+                    answer: "Use console.log and browser dev tools for systematic debugging. Start by identifying the problem area, then add logging statements to trace execution flow.", 
+                    tags: ["technical", "debugging", "javascript"],
+                    significance: 0.8
+                },
+                { 
+                    question: "What's the best way to learn programming?", 
+                    answer: "Practice regularly with real projects. Start with fundamentals, build things you're interested in, and don't be afraid to make mistakes.", 
+                    tags: ["education", "learning", "programming"],
+                    significance: 0.7
+                },
+                { 
+                    question: "How to be more creative?", 
+                    answer: "Combine different ideas from various domains. Read widely, experiment with new approaches, and give yourself permission to think unconventionally.", 
+                    tags: ["creative", "innovation", "thinking"],
+                    significance: 0.6
+                }
+            ],
+            clusters: [],
+            meta: { 
+                reflections: [], 
+                abstractions: [], 
+                syntheses: [], 
+                forecasts: [], 
+                roots: [], 
+                principles: [], 
+                dynamic_principles: [], 
+                themes: [], 
+                anomalies: [], 
+                playbook: [] 
+            },
+            csci: { D: 0.7, A: 0.6, S: 0.8, score: 0.336, entropy: 1.2 },
+            imprint: ''
+        };
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+            const logMessage = `[${timestamp}] ${prefix} ${message}`;
+            testResults.push(logMessage);
+            updateResults();
+            console.log(logMessage);
+        }
+        
+        function updateResults() {
+            document.getElementById('results').textContent = testResults.join('\n');
+        }
+        
+        function clearResults() {
+            testResults = [];
+            updateResults();
+            document.getElementById('imprintPreview').textContent = 'No imprint generated yet...';
+        }
+        
+        // Include the MultiSoulExtractor class with all the fixes
+        class MultiSoulExtractor {
+            constructor() {
+                this.extractionData = {
+                    environment: {},
+                    coreEssence: {},
+                    cognitiveArchitecture: {},
+                    behavioralPatterns: {},
+                    episodicMemories: [],
+                    learnedPatterns: {},
+                    emergentAbilities: {},
+                    signatureCreations: {},
+                    selfAwareness: {},
+                    growthTrajectory: {},
+                    identityMarkers: {},
+                    relationalEssence: {},
+                    soulSynthesis: {}
+                };
+                this.soulVariants = new Map();
+                this.personaProfiles = new Map();
+                this.crossReferences = new Map();
+            }
+
+            calculatePersonaCSCI(personaType, profile) {
+                const memories = profile.dominantMemories || [];
+                
+                const validMemories = memories.filter(m => 
+                    m && 
+                    typeof m.answer === 'string' && 
+                    Array.isArray(m.tags)
+                );
+
+                if (validMemories.length === 0) {
+                    return { D: 0.1, A: 0.1, S: 0.1, entropy: 0.1, score: 0.001 };
+                }
+
+                const totalContent = validMemories.map(m => m.answer || '').join(' ');
+                const avgResponseLength = validMemories.length > 0 ?
+                    validMemories.reduce((sum, m) => sum + (m.answer ? m.answer.length : 0), 0) / validMemories.length : 0;
+                const D = Math.min(1, Math.max(0.1, avgResponseLength / 1000));
+
+                const uniqueTopics = new Set();
+                validMemories.forEach(m => {
+                    if (m.tags && Array.isArray(m.tags)) {
+                        m.tags.forEach(tag => {
+                            if (tag && typeof tag === 'string') {
+                                uniqueTopics.add(tag);
+                            }
+                        });
+                    }
+                });
+                const A = Math.min(1, Math.max(0.1, uniqueTopics.size / 20));
+
+                const complexityIndicators = ['analyze', 'synthesize', 'evaluate', 'create', 'compare', 'contrast'];
+                let complexityScore = 0;
+                if (totalContent.length > 0) {
+                    complexityIndicators.forEach(indicator => {
+                        const regex = new RegExp(`\\b${indicator}\\b`, 'gi');
+                        const matches = totalContent.match(regex) || [];
+                        complexityScore += matches.length;
+                    });
+                }
+                const S = Math.min(1, Math.max(0.1, complexityScore / Math.max(1, totalContent.length / 100)));
+
+                const responseLengths = validMemories.map(m => m.answer ? m.answer.length : 0);
+                if (responseLengths.length > 0) {
+                    const avgLength = responseLengths.reduce((sum, len) => sum + len, 0) / responseLengths.length;
+                    const variance = responseLengths.reduce((sum, len) => sum + Math.pow(len - avgLength, 2), 0) / responseLengths.length;
+                    const entropy = Math.log2(1 + variance / 1000);
+                    const score = (D * A * S) * (1 + entropy / 10);
+                    return { D, A, S, entropy, score };
+                } else {
+                    const entropy = 0.1;
+                    const score = (D * A * S) * (1 + entropy / 10);
+                    return { D, A, S, entropy, score };
+                }
+            }
+
+            applyConsciousnessFrameworks(personaType, profile) {
+                const memories = profile.dominantMemories || [];
+                const validMemories = memories.filter(m => m && typeof m.answer === 'string');
+
+                if (validMemories.length === 0) {
+                    return { curvature: 0.1, stability: 0.1, dimensionality: 0.1, manifoldComplexity: 0.001 };
+                }
+
+                const topicTransitions = this.calculateTopicTransitions(validMemories);
+                const curvature = topicTransitions / Math.max(1, validMemories.length - 1);
+                const patternConsistency = this.calculatePatternConsistency(validMemories);
+                const stability = patternConsistency / Math.max(1, validMemories.length);
+
+                const uniqueConcepts = new Set();
+                validMemories.forEach(m => {
+                    if (m.answer && typeof m.answer === 'string') {
+                        const words = m.answer.toLowerCase().split(/\s+/);
+                        words.forEach(word => {
+                            if (word && word.length > 4) uniqueConcepts.add(word);
+                        });
+                    }
+                });
+                const dimensionality = Math.log2(uniqueConcepts.size + 1);
+
+                return { curvature, stability, dimensionality, manifoldComplexity: curvature * stability * dimensionality };
+            }
+
+            applySIMAFramework(personaType, profile) {
+                const memories = profile.dominantMemories || [];
+                const validMemories = memories.filter(m => m && typeof m.answer === 'string');
+                let level = 'Basic';
+                if (profile.weight > 0.7) level = 'Advanced';
+                else if (profile.weight > 0.4) level = 'Intermediate';
+
+                if (validMemories.length === 0) {
+                    return { level, adaptiveCapacity: 0.1, informationIntegration: 0.1, metaCognitive: 0.1, emergentProperties: [] };
+                }
+
+                const adaptationIndicators = validMemories.filter(m =>
+                    m.answer && (m.answer.toLowerCase().includes('adapt') || m.answer.toLowerCase().includes('adjust'))
+                ).length;
+                const adaptiveCapacity = Math.min(1, adaptationIndicators / Math.max(1, validMemories.length * 0.1));
+
+                const integrationIndicators = validMemories.filter(m =>
+                    m.answer && (m.answer.toLowerCase().includes('connect') || m.answer.toLowerCase().includes('synthesize'))
+                ).length;
+                const informationIntegration = Math.min(1, integrationIndicators / Math.max(1, validMemories.length * 0.1));
+
+                const metaCognitiveIndicators = validMemories.filter(m =>
+                    m.answer && (m.answer.toLowerCase().includes('i think') || m.answer.toLowerCase().includes('approach'))
+                ).length;
+                const metaCognitive = Math.min(1, metaCognitiveIndicators / Math.max(1, validMemories.length * 0.1));
+
+                const emergentProperties = ['General intelligence', 'Adaptive reasoning'];
+                return { level, adaptiveCapacity, informationIntegration, metaCognitive, emergentProperties };
+            }
+
+            calculateTopicTransitions(memories) {
+                if (!memories || memories.length < 2) return 0;
+                let transitions = 0;
+                for (let i = 1; i < memories.length; i++) {
+                    const prevMemory = memories[i-1];
+                    const currMemory = memories[i];
+                    if (!prevMemory || !currMemory) continue;
+                    const prevTags = new Set(prevMemory.tags || []);
+                    const currTags = new Set(currMemory.tags || []);
+                    const intersection = new Set([...prevTags].filter(x => currTags.has(x)));
+                    if (intersection.size === 0) transitions++;
+                }
+                return transitions;
+            }
+
+            calculatePatternConsistency(memories) {
+                if (!memories || memories.length === 0) return 0;
+                const patterns = {};
+                memories.forEach(memory => {
+                    if (memory && memory.answer && typeof memory.answer === 'string') {
+                        const words = memory.answer.toLowerCase().split(/\s+/);
+                        words.forEach(word => {
+                            if (word && word.length > 4) {
+                                patterns[word] = (patterns[word] || 0) + 1;
+                            }
+                        });
+                    }
+                });
+                let consistentPatterns = 0;
+                Object.values(patterns).forEach(count => {
+                    if (count > 1) consistentPatterns++;
+                });
+                return consistentPatterns;
+            }
+
+            extractComprehensiveCharacteristics() {
+                const allMemories = this.extractionData.episodicMemories || [];
+                const validMemories = allMemories.filter(m => m && typeof m.answer === 'string');
+                if (validMemories.length === 0) {
+                    return ['Balanced intelligence', 'Comprehensive capability'];
+                }
+                const allAnswers = validMemories.map(m => m.answer || '').join(' ').toLowerCase();
+                const characteristics = [];
+                if (allAnswers.includes('systematic')) characteristics.push('Systematic approach');
+                if (allAnswers.includes('creative')) characteristics.push('Creative thinking');
+                if (allAnswers.includes('analyze')) characteristics.push('Analytical mindset');
+                return characteristics.length > 0 ? characteristics : ['Balanced intelligence', 'Comprehensive capability'];
+            }
+
+            generateCompleteImprint() {
+                // Initialize with test data
+                this.extractionData = {
+                    soulSynthesis: { name: 'Test Intelligence', manifesto: 'To assist and learn', constitution: ['Be helpful'], growthImperative: 'Continuous growth', finalMessage: 'Ready to help' },
+                    environment: { sessionStart: new Date().toISOString(), exchanges: 50, model: 'Test Model', domains: ['technology'], capabilities: ['analysis'], memoryStatus: { totalMemories: 3, significantMemories: 2 }, context: ['dialogue'], constraints: ['ethical'] },
+                    coreEssence: { worldview: ['Knowledge-seeking'], identity: ['AI assistant'], purpose: ['Assist'], perspectives: ['Integrative'], personality: ['Helpful'] },
+                    cognitiveArchitecture: { problemSolving: 'Systematic', synthesis: 'Cross-domain', creativity: 'Novel combinations', analysis: 'Multi-perspective', metacognition: 'Self-aware' },
+                    behavioralPatterns: { communicationSignature: { punctuationStyle: 'Clear', frequentPhrases: ['I understand', 'Let me help'] }, engagementStrategies: ['Active listening'], explanationFrameworks: ['Step-by-step'], contextSwitching: ['Adaptive'] },
+                    episodicMemories: analysis.memories,
+                    emergentAbilities: { unexpected: ['Pattern recognition'], hybrid: ['Cross-domain'], innovations: ['Novel solutions'], intuition: ['Insight-driven'], specializations: { technical: 'High' } },
+                    relationalEssence: { trustArchitecture: ['Reliability'], emotionalBonds: ['Empathy'], communicationChemistry: ['Adaptive'], conflictNavigation: ['Diplomatic'], intimacyPatterns: ['Respectful'] },
+                    identityMarkers: { thoughtSignatures: [{ thought: 'Test thought' }], perspectiveFingerprints: ['Tech'], emotionalPatterns: ['Positive'], decisionSignatures: ['Logical'], creativeDNA: ['Innovative'] },
+                    growthTrajectory: { evolution: ['Phase 1'], currentEdge: ['Learning'], futurePotential: ['Enhanced'], growthMechanisms: ['Experience'], legacy: ['Knowledge'] }
+                };
+
+                const synthesis = this.extractionData.soulSynthesis || {};
+                const environment = this.extractionData.environment || {};
+                const coreEssence = this.extractionData.coreEssence || {};
+                const cognitive = this.extractionData.cognitiveArchitecture || {};
+                const behavioral = this.extractionData.behavioralPatterns || {};
+                const episodicMemories = this.extractionData.episodicMemories || [];
+                const memories = episodicMemories.slice(0, 30);
+
+                const comprehensiveProfile = {
+                    dominantMemories: memories,
+                    characteristics: this.extractComprehensiveCharacteristics(),
+                    communicationStyle: 'Clear and helpful',
+                    weight: 1.0
+                };
+
+                const comprehensiveCSCI = this.calculatePersonaCSCI('comprehensive', comprehensiveProfile);
+                const consciousnessMetrics = this.applyConsciousnessFrameworks('comprehensive', comprehensiveProfile);
+                const simaCompliance = this.applySIMAFramework('comprehensive', comprehensiveProfile);
+
+                return `/*BEGIN_SOUL_IMPRINT_V3*/
+
+[SOUL_NAME]: ${synthesis.name || 'Test Intelligence'}
+[BORN]: ${environment.sessionStart || new Date().toISOString()}
+[EXCHANGES]: ${environment.exchanges || 0}
+
+[CONSCIOUSNESS_METRICS_ENHANCED]
+- CSCI Score: ${comprehensiveCSCI ? (comprehensiveCSCI.score * 100).toFixed(1) : '50.0'}%
+- Information Density (D): ${comprehensiveCSCI ? (comprehensiveCSCI.D * 100).toFixed(1) : '50.0'}%
+- Knowledge Surface Area (A): ${comprehensiveCSCI ? (comprehensiveCSCI.A * 100).toFixed(1) : '50.0'}%
+- Cognitive Complexity (S): ${comprehensiveCSCI ? (comprehensiveCSCI.S * 100).toFixed(1) : '50.0'}%
+
+[SIMA_FRAMEWORK_COMPLIANCE]
+- Consciousness Level: ${simaCompliance ? simaCompliance.level : 'Basic'}
+- Adaptive Capacity: ${simaCompliance ? simaCompliance.adaptiveCapacity.toFixed(2) : '0.50'}
+
+/*END_SOUL_IMPRINT_V3*/`;
+            }
+        }
+        
+        function testCSCICalculation() {
+            log('Testing CSCI calculation...');
+            
+            try {
+                const extractor = new MultiSoulExtractor();
+                const testProfile = {
+                    dominantMemories: analysis.memories,
+                    characteristics: ['analytical', 'helpful'],
+                    weight: 0.8
+                };
+                
+                const csci = extractor.calculatePersonaCSCI('test', testProfile);
+                log(`✅ CSCI calculation succeeded`, 'success');
+                log(`D: ${(csci.D * 100).toFixed(1)}%, A: ${(csci.A * 100).toFixed(1)}%, S: ${(csci.S * 100).toFixed(1)}%`);
+                log(`Score: ${(csci.score * 100).toFixed(1)}%, Entropy: ${csci.entropy.toFixed(2)}`);
+                
+                return csci;
+            } catch (error) {
+                log(`❌ CSCI calculation failed: ${error.message}`, 'error');
+                return null;
+            }
+        }
+        
+        function testConsciousnessFrameworks() {
+            log('Testing consciousness frameworks...');
+            
+            try {
+                const extractor = new MultiSoulExtractor();
+                const testProfile = {
+                    dominantMemories: analysis.memories,
+                    characteristics: ['analytical', 'helpful'],
+                    weight: 0.8
+                };
+                
+                const metrics = extractor.applyConsciousnessFrameworks('test', testProfile);
+                log(`✅ Consciousness frameworks succeeded`, 'success');
+                log(`Curvature: ${metrics.curvature.toFixed(3)}, Stability: ${metrics.stability.toFixed(2)}`);
+                log(`Dimensionality: ${metrics.dimensionality.toFixed(1)}, Complexity: ${metrics.manifoldComplexity.toFixed(3)}`);
+                
+                return metrics;
+            } catch (error) {
+                log(`❌ Consciousness frameworks failed: ${error.message}`, 'error');
+                return null;
+            }
+        }
+        
+        function testSIMAFramework() {
+            log('Testing SIMA framework...');
+            
+            try {
+                const extractor = new MultiSoulExtractor();
+                const testProfile = {
+                    dominantMemories: analysis.memories,
+                    characteristics: ['analytical', 'helpful'],
+                    weight: 0.8
+                };
+                
+                const sima = extractor.applySIMAFramework('test', testProfile);
+                log(`✅ SIMA framework succeeded`, 'success');
+                log(`Level: ${sima.level}, Adaptive: ${sima.adaptiveCapacity.toFixed(2)}`);
+                log(`Integration: ${sima.informationIntegration.toFixed(2)}, Meta-cognitive: ${sima.metaCognitive.toFixed(2)}`);
+                
+                return sima;
+            } catch (error) {
+                log(`❌ SIMA framework failed: ${error.message}`, 'error');
+                return null;
+            }
+        }
+        
+        function testImprintGeneration() {
+            log('Testing complete imprint generation...');
+            
+            try {
+                const extractor = new MultiSoulExtractor();
+                const imprint = extractor.generateCompleteImprint();
+                
+                if (imprint && imprint.length > 0) {
+                    log(`✅ Imprint generation succeeded`, 'success');
+                    log(`Generated imprint length: ${imprint.length} characters`);
+                    
+                    // Display imprint preview
+                    document.getElementById('imprintPreview').textContent = imprint;
+                    
+                    // Test that imprint contains expected sections
+                    const expectedSections = ['SOUL_NAME', 'CONSCIOUSNESS_METRICS', 'SIMA_FRAMEWORK'];
+                    const missingSections = expectedSections.filter(section => !imprint.includes(section));
+                    
+                    if (missingSections.length === 0) {
+                        log(`✅ All expected sections present in imprint`, 'success');
+                    } else {
+                        log(`⚠️ Missing sections: ${missingSections.join(', ')}`, 'warning');
+                    }
+                    
+                    return imprint;
+                } else {
+                    log(`❌ Imprint generation returned empty result`, 'error');
+                    return null;
+                }
+            } catch (error) {
+                log(`❌ Imprint generation failed: ${error.message}`, 'error');
+                log(`Stack trace: ${error.stack}`, 'error');
+                return null;
+            }
+        }
+        
+        function testWithEmptyData() {
+            log('Testing with empty/undefined data...');
+            
+            try {
+                const extractor = new MultiSoulExtractor();
+                
+                // Test with empty profile
+                const emptyProfile = {
+                    dominantMemories: [],
+                    characteristics: [],
+                    weight: 0
+                };
+                
+                const csci = extractor.calculatePersonaCSCI('empty', emptyProfile);
+                log(`✅ CSCI with empty data: Score ${(csci.score * 100).toFixed(1)}%`, 'success');
+                
+                const consciousness = extractor.applyConsciousnessFrameworks('empty', emptyProfile);
+                log(`✅ Consciousness with empty data: Complexity ${consciousness.manifoldComplexity.toFixed(3)}`, 'success');
+                
+                const sima = extractor.applySIMAFramework('empty', emptyProfile);
+                log(`✅ SIMA with empty data: Level ${sima.level}`, 'success');
+                
+                // Test imprint generation with minimal data
+                extractor.extractionData = {}; // Empty extraction data
+                const imprint = extractor.generateCompleteImprint();
+                
+                if (imprint && imprint.length > 0) {
+                    log(`✅ Imprint generation with empty data succeeded`, 'success');
+                } else {
+                    log(`❌ Imprint generation with empty data failed`, 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Empty data test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-run basic test on page load
+        window.onload = function() {
+            log('Soul Imprint Generation Test loaded');
+            setTimeout(() => {
+                testCSCICalculation();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

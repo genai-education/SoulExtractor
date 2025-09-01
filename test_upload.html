@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulExtractor Upload Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        #console-output { background: #000; color: #0f0; padding: 10px; font-family: monospace; height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>SoulExtractor Upload Test</h1>
+    
+    <div class="test-section info">
+        <h2>Test Instructions</h2>
+        <p>This page will test the SoulExtractor file upload functionality and provide detailed debugging information.</p>
+        <button onclick="runTests()">Run All Tests</button>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Console Output</h2>
+        <div id="console-output"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let consoleOutput = [];
+
+        // Capture console output
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn,
+            debug: console.debug
+        };
+
+        function logToConsole(level, ...args) {
+            const timestamp = new Date().toISOString().split('T')[1].slice(0, -1);
+            const message = `[${timestamp}] [${level.toUpperCase()}] ${args.join(' ')}`;
+            consoleOutput.push(message);
+            updateConsoleDisplay();
+            originalConsole[level](...args);
+        }
+
+        console.log = (...args) => logToConsole('log', ...args);
+        console.error = (...args) => logToConsole('error', ...args);
+        console.warn = (...args) => logToConsole('warn', ...args);
+        console.debug = (...args) => logToConsole('debug', ...args);
+
+        function updateConsoleDisplay() {
+            document.getElementById('console-output').innerHTML = consoleOutput.join('<br>');
+            document.getElementById('console-output').scrollTop = document.getElementById('console-output').scrollHeight;
+        }
+
+        function clearConsole() {
+            consoleOutput = [];
+            updateConsoleDisplay();
+        }
+
+        function addTestResult(name, status, message) {
+            testResults.push({ name, status, message });
+            updateTestResults();
+        }
+
+        function updateTestResults() {
+            const container = document.getElementById('test-results');
+            container.innerHTML = testResults.map(test => 
+                `<div class="test-section ${test.status}">
+                    <strong>${test.name}</strong>: ${test.message}
+                </div>`
+            ).join('');
+        }
+
+        async function runTests() {
+            testResults = [];
+            consoleOutput = [];
+            console.log('Starting SoulExtractor upload tests...');
+
+            // Test 1: Check if SoulExtractor page loads
+            await testSoulExtractorLoad();
+
+            // Test 2: Test file upload simulation
+            await testFileUploadSimulation();
+
+            // Test 3: Test worker functionality
+            await testWorkerFunctionality();
+
+            console.log('All tests completed!');
+        }
+
+        async function testSoulExtractorLoad() {
+            try {
+                console.log('Test 1: Checking SoulExtractor page load...');
+                
+                // Try to open SoulExtractor in a new window
+                const soulWindow = window.open('SoulExtractor.html', '_blank');
+                
+                if (soulWindow) {
+                    addTestResult('SoulExtractor Load', 'success', 'SoulExtractor page opened successfully');
+                    console.log('SoulExtractor page opened in new window');
+                    
+                    // Close the window after a short delay
+                    setTimeout(() => {
+                        if (soulWindow && !soulWindow.closed) {
+                            soulWindow.close();
+                        }
+                    }, 2000);
+                } else {
+                    addTestResult('SoulExtractor Load', 'error', 'Failed to open SoulExtractor page (popup blocked?)');
+                    console.error('Failed to open SoulExtractor page');
+                }
+            } catch (error) {
+                addTestResult('SoulExtractor Load', 'error', `Error: ${error.message}`);
+                console.error('Error testing SoulExtractor load:', error);
+            }
+        }
+
+        async function testFileUploadSimulation() {
+            try {
+                console.log('Test 2: Testing file upload simulation...');
+                
+                // Create a test JSON file content
+                const testData = [
+                    {
+                        "id": "test-conversation-1",
+                        "title": "Test Conversation",
+                        "create_time": 1640995200,
+                        "mapping": {
+                            "node1": {
+                                "message": {
+                                    "author": { "role": "user" },
+                                    "content": { "parts": ["Hello, this is a test message."] },
+                                    "create_time": 1640995200
+                                }
+                            },
+                            "node2": {
+                                "message": {
+                                    "author": { "role": "assistant" },
+                                    "content": { "parts": ["Hello! This is a test response."] },
+                                    "create_time": 1640995260
+                                }
+                            }
+                        }
+                    }
+                ];
+
+                // Test JSON parsing
+                const jsonString = JSON.stringify(testData, null, 2);
+                const parsed = JSON.parse(jsonString);
+                
+                if (parsed && parsed.length > 0 && parsed[0].mapping) {
+                    addTestResult('File Upload Simulation', 'success', 'Test JSON data created and parsed successfully');
+                    console.log('Test JSON data structure is valid');
+                } else {
+                    addTestResult('File Upload Simulation', 'error', 'Test JSON data structure is invalid');
+                    console.error('Invalid test JSON structure');
+                }
+                
+            } catch (error) {
+                addTestResult('File Upload Simulation', 'error', `Error: ${error.message}`);
+                console.error('Error in file upload simulation:', error);
+            }
+        }
+
+        async function testWorkerFunctionality() {
+            try {
+                console.log('Test 3: Testing worker functionality...');
+                
+                // Test if Worker is supported
+                if (typeof Worker === 'undefined') {
+                    addTestResult('Worker Functionality', 'error', 'Web Workers not supported in this browser');
+                    console.error('Web Workers not supported');
+                    return;
+                }
+
+                // Create a simple test worker
+                const testWorkerCode = `
+                    self.onmessage = function(e) {
+                        const {type, payload} = e.data;
+                        if (type === 'TEST') {
+                            self.postMessage({type: 'TEST_RESPONSE', payload: {message: 'Worker is functioning correctly'}});
+                        }
+                    };
+                `;
+
+                const blob = new Blob([testWorkerCode], {type: 'application/javascript'});
+                const worker = new Worker(URL.createObjectURL(blob));
+
+                // Test worker communication
+                const workerPromise = new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Worker test timeout'));
+                    }, 5000);
+
+                    worker.onmessage = (e) => {
+                        clearTimeout(timeout);
+                        if (e.data.type === 'TEST_RESPONSE') {
+                            resolve(e.data.payload.message);
+                        } else {
+                            reject(new Error('Unexpected worker response'));
+                        }
+                    };
+
+                    worker.onerror = (error) => {
+                        clearTimeout(timeout);
+                        reject(error);
+                    };
+
+                    worker.postMessage({type: 'TEST', payload: {}});
+                });
+
+                const result = await workerPromise;
+                worker.terminate();
+
+                addTestResult('Worker Functionality', 'success', `Worker test passed: ${result}`);
+                console.log('Worker functionality test passed');
+
+            } catch (error) {
+                addTestResult('Worker Functionality', 'error', `Error: ${error.message}`);
+                console.error('Error testing worker functionality:', error);
+            }
+        }
+
+        // Auto-run tests when page loads
+        window.addEventListener('load', () => {
+            console.log('Test page loaded, ready to run tests');
+        });
+    </script>
+</body>
+</html>

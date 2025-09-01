@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulExtractor Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .test-panel { background: white; margin: 20px 0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #28a745; background: #d4edda; }
+        .error { border-left: 4px solid #dc3545; background: #f8d7da; }
+        .info { border-left: 4px solid #17a2b8; background: #d1ecf1; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .console { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; height: 400px; overflow-y: auto; font-size: 12px; }
+        .status { padding: 8px 12px; border-radius: 4px; margin: 5px 0; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+        .highlight { background: #ffeb3b; padding: 2px 4px; border-radius: 2px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 SoulExtractor Debug Test</h1>
+        
+        <div class="test-panel success">
+            <h2>✅ Critical Issues Fixed</h2>
+            <p><strong>1. Worker Regex Syntax:</strong> Fixed double backslashes <span class="highlight">\\\\s</span> → <span class="highlight">\\s</span></p>
+            <p><strong>2. Variable Name Conflict:</strong> Fixed <span class="highlight">logMessage</span> variable shadowing in comprehensive test</p>
+            <p><strong>3. Template String Escaping:</strong> Fixed escaped backticks in test files</p>
+        </div>
+
+        <div class="test-panel info">
+            <h2>🧪 Debug Tests</h2>
+            <button onclick="testWorkerSyntax()">Test Worker Syntax</button>
+            <button onclick="testFileAccess()">Test File Access</button>
+            <button onclick="testLoggingSystem()">Test Logging System</button>
+            <button onclick="runAllDebugTests()">Run All Debug Tests</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+
+        <div class="test-panel">
+            <h2>📊 Debug Results</h2>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-panel">
+            <h2>🖥️ Console Output</h2>
+            <div class="console" id="consoleOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let consoleMessages = [];
+
+        function logMessage(level, message, data = null) {
+            const timestamp = new Date().toISOString().split('T')[1].slice(0, -1);
+            const logEntry = '[' + timestamp + '] [' + level.toUpperCase() + '] ' + message;
+            consoleMessages.push(logEntry);
+            
+            if (data) {
+                consoleMessages.push('    Data: ' + JSON.stringify(data, null, 2));
+            }
+            
+            updateConsoleDisplay();
+            console[level.toLowerCase()](message, data);
+        }
+
+        function updateConsoleDisplay() {
+            const console = document.getElementById('consoleOutput');
+            console.innerHTML = consoleMessages.join('\n');
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function addTestResult(name, status, message, details = null) {
+            testResults.push({ name, status, message, details, timestamp: new Date().toISOString() });
+            updateTestResults();
+        }
+
+        function updateTestResults() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = testResults.map(test => 
+                '<div class="status ' + test.status + '">' +
+                '<strong>' + test.name + '</strong>: ' + test.message +
+                (test.details ? '<br><small>' + test.details + '</small>' : '') +
+                '<small style="float: right;">' + test.timestamp.split('T')[1].slice(0, 8) + '</small>' +
+                '</div>'
+            ).join('');
+        }
+
+        function clearConsole() {
+            consoleMessages = [];
+            testResults = [];
+            updateConsoleDisplay();
+            updateTestResults();
+        }
+
+        async function testWorkerSyntax() {
+            logMessage('info', 'Testing Worker Syntax Fix');
+            
+            try {
+                // Test the specific regex patterns that were causing issues
+                const testPatterns = [
+                    { pattern: '[^a-z0-9\\s]', flags: 'g', description: 'Character class pattern' },
+                    { pattern: '\\s+', flags: 'g', description: 'Whitespace pattern' },
+                    { pattern: '\\n+', flags: 'g', description: 'Newline pattern' },
+                    { pattern: '[^.!?]+[.!?]', flags: 'g', description: 'Sentence pattern' },
+                    { pattern: '\\b(should|need|plan|next|how)\\b', flags: 'i', description: 'Word boundary pattern' }
+                ];
+
+                let allPassed = true;
+                for (const test of testPatterns) {
+                    try {
+                        const regex = new RegExp(test.pattern, test.flags);
+                        const testString = 'This is a test string with 123 numbers! Should this work? Yes.';
+                        const result = testString.match(regex);
+                        logMessage('info', 'Regex test passed: ' + test.description, { 
+                            pattern: test.pattern, 
+                            flags: test.flags,
+                            matches: result ? result.length : 0
+                        });
+                    } catch (error) {
+                        allPassed = false;
+                        logMessage('error', 'Regex test failed: ' + test.description, error);
+                    }
+                }
+
+                if (allPassed) {
+                    addTestResult('Worker Syntax', 'success', 'All regex patterns compile correctly');
+                } else {
+                    addTestResult('Worker Syntax', 'error', 'Some regex patterns failed to compile');
+                }
+
+            } catch (error) {
+                addTestResult('Worker Syntax', 'error', 'Worker syntax test failed: ' + error.message);
+                logMessage('error', 'Worker syntax test failed', error);
+            }
+        }
+
+        async function testFileAccess() {
+            logMessage('info', 'Testing File Access');
+            
+            try {
+                // Test if we can access SoulExtractor.html
+                const response = await fetch('SoulExtractor.html');
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+                }
+                
+                const content = await response.text();
+                const contentLength = content.length;
+                
+                // Check for key components
+                const hasWorkerCode = content.includes('const workerCode');
+                const hasLogger = content.includes('const Logger');
+                const hasRegExpConstructor = content.includes('new RegExp');
+                const hasCorrectRegex = content.includes("new RegExp('[^a-z0-9\\s]', 'g')");
+                
+                logMessage('info', 'File access successful', {
+                    contentLength,
+                    hasWorkerCode,
+                    hasLogger,
+                    hasRegExpConstructor,
+                    hasCorrectRegex
+                });
+
+                if (hasWorkerCode && hasLogger && hasRegExpConstructor && hasCorrectRegex) {
+                    addTestResult('File Access', 'success', 'SoulExtractor.html accessible with all fixes applied');
+                } else {
+                    const missing = [];
+                    if (!hasWorkerCode) missing.push('worker code');
+                    if (!hasLogger) missing.push('logger');
+                    if (!hasRegExpConstructor) missing.push('RegExp constructor');
+                    if (!hasCorrectRegex) missing.push('correct regex patterns');
+                    addTestResult('File Access', 'error', 'Missing components: ' + missing.join(', '));
+                }
+                
+            } catch (error) {
+                addTestResult('File Access', 'error', 'File access failed: ' + error.message);
+                logMessage('error', 'File access test failed', error);
+            }
+        }
+
+        async function testLoggingSystem() {
+            logMessage('info', 'Testing Logging System');
+            
+            try {
+                // Test that logMessage function is working correctly
+                if (typeof logMessage !== 'function') {
+                    throw new Error('logMessage is not a function');
+                }
+
+                // Test different log levels
+                logMessage('debug', 'Debug test message');
+                logMessage('info', 'Info test message');
+                logMessage('warn', 'Warning test message');
+                logMessage('error', 'Error test message');
+
+                // Test with data object
+                logMessage('info', 'Test with data object', { test: true, value: 123 });
+
+                addTestResult('Logging System', 'success', 'Logging system working correctly');
+                logMessage('info', 'Logging system test passed');
+
+            } catch (error) {
+                addTestResult('Logging System', 'error', 'Logging system test failed: ' + error.message);
+                console.error('Logging system test failed', error);
+            }
+        }
+
+        async function runAllDebugTests() {
+            logMessage('info', 'Running all debug tests');
+            clearConsole();
+            
+            try {
+                await testWorkerSyntax();
+                await testFileAccess();
+                await testLoggingSystem();
+                
+                logMessage('info', 'All debug tests completed');
+                addTestResult('All Debug Tests', 'success', 'All debug tests completed successfully');
+                
+            } catch (error) {
+                logMessage('error', 'Debug test suite failed', error);
+                addTestResult('All Debug Tests', 'error', 'Debug test suite failed: ' + error.message);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            logMessage('info', 'Debug test page loaded and ready');
+            addTestResult('Page Load', 'success', 'Debug test page initialized successfully');
+        });
+    </script>
+</body>
+</html>

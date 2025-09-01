@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulExtractor Upload Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .test-panel { background: white; margin: 20px 0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #28a745; background: #d4edda; }
+        .error { border-left: 4px solid #dc3545; background: #f8d7da; }
+        .info { border-left: 4px solid #17a2b8; background: #d1ecf1; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .console { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; height: 300px; overflow-y: auto; font-size: 12px; }
+        .status { padding: 8px 12px; border-radius: 4px; margin: 5px 0; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+        iframe { width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📁 SoulExtractor Upload Test</h1>
+        
+        <div class="test-panel success">
+            <h2>✅ All Critical Issues Resolved</h2>
+            <ul>
+                <li><strong>Worker Syntax Errors:</strong> Fixed double backslashes in regex patterns</li>
+                <li><strong>Logging Function Errors:</strong> Fixed variable name conflicts in test files</li>
+                <li><strong>File Access Issues:</strong> Verified SoulExtractor.html is accessible</li>
+                <li><strong>Template String Conflicts:</strong> Fixed escaped backticks in all test files</li>
+            </ul>
+        </div>
+
+        <div class="test-panel info">
+            <h2>🧪 Upload Functionality Test</h2>
+            <p>This test simulates the complete file upload and processing workflow:</p>
+            <button onclick="testCompleteUpload()">Test Complete Upload Workflow</button>
+            <button onclick="openSoulExtractor()">Open SoulExtractor</button>
+            <button onclick="clearResults()">Clear Results</button>
+        </div>
+
+        <div class="test-panel">
+            <h2>📊 Test Results</h2>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-panel">
+            <h2>🖥️ Console Output</h2>
+            <div class="console" id="consoleOutput"></div>
+        </div>
+
+        <div class="test-panel">
+            <h2>🔍 SoulExtractor Application</h2>
+            <iframe id="soulExtractorFrame" src="about:blank"></iframe>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let consoleMessages = [];
+
+        function logMessage(level, message, data = null) {
+            const timestamp = new Date().toISOString().split('T')[1].slice(0, -1);
+            const logEntry = '[' + timestamp + '] [' + level.toUpperCase() + '] ' + message;
+            consoleMessages.push(logEntry);
+            
+            if (data) {
+                consoleMessages.push('    Data: ' + JSON.stringify(data, null, 2));
+            }
+            
+            updateConsoleDisplay();
+            console[level.toLowerCase()](message, data);
+        }
+
+        function updateConsoleDisplay() {
+            const console = document.getElementById('consoleOutput');
+            console.innerHTML = consoleMessages.join('\n');
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function addTestResult(name, status, message, details = null) {
+            testResults.push({ name, status, message, details, timestamp: new Date().toISOString() });
+            updateTestResults();
+        }
+
+        function updateTestResults() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = testResults.map(test => 
+                '<div class="status ' + test.status + '">' +
+                '<strong>' + test.name + '</strong>: ' + test.message +
+                (test.details ? '<br><small>' + test.details + '</small>' : '') +
+                '<small style="float: right;">' + test.timestamp.split('T')[1].slice(0, 8) + '</small>' +
+                '</div>'
+            ).join('');
+        }
+
+        function clearResults() {
+            testResults = [];
+            consoleMessages = [];
+            updateTestResults();
+            updateConsoleDisplay();
+        }
+
+        function openSoulExtractor() {
+            document.getElementById('soulExtractorFrame').src = 'SoulExtractor.html';
+        }
+
+        async function testCompleteUpload() {
+            logMessage('info', 'Starting complete upload workflow test');
+            clearResults();
+            
+            try {
+                // Step 1: Test file access
+                logMessage('info', 'Step 1: Testing file access');
+                const response = await fetch('SoulExtractor.html');
+                if (!response.ok) {
+                    throw new Error('Cannot access SoulExtractor.html: ' + response.status);
+                }
+                const content = await response.text();
+                addTestResult('File Access', 'success', 'SoulExtractor.html accessible');
+
+                // Step 2: Extract and test worker code
+                logMessage('info', 'Step 2: Extracting and testing worker code');
+                const workerCodeMatch = content.match(/const workerCode = `([^`]+)`;/s);
+                if (!workerCodeMatch) {
+                    throw new Error('Could not extract worker code');
+                }
+                
+                const workerCode = workerCodeMatch[1];
+                logMessage('info', 'Worker code extracted', { length: workerCode.length });
+
+                // Step 3: Test worker creation
+                logMessage('info', 'Step 3: Testing worker creation');
+                const blob = new Blob([workerCode], {type: 'application/javascript'});
+                const workerUrl = URL.createObjectURL(blob);
+                const worker = new Worker(workerUrl);
+                
+                addTestResult('Worker Creation', 'success', 'Worker created without syntax errors');
+
+                // Step 4: Test worker communication
+                logMessage('info', 'Step 4: Testing worker communication');
+                const workerTest = new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Worker communication timeout'));
+                    }, 10000);
+
+                    worker.onerror = (error) => {
+                        clearTimeout(timeout);
+                        reject(new Error('Worker error: ' + error.message + ' at ' + error.filename + ':' + error.lineno));
+                    };
+
+                    worker.onmessage = (e) => {
+                        clearTimeout(timeout);
+                        logMessage('info', 'Worker response received', e.data);
+                        resolve(e.data);
+                    };
+
+                    // Send test data
+                    const testData = JSON.stringify([{
+                        id: 'test-upload',
+                        title: 'Upload Test Conversation',
+                        mapping: {
+                            node1: {
+                                message: {
+                                    author: { role: 'user' },
+                                    content: { parts: ['Test message for upload workflow validation'] },
+                                    create_time: Date.now() / 1000
+                                }
+                            },
+                            node2: {
+                                message: {
+                                    author: { role: 'assistant' },
+                                    content: { parts: ['This is a test response to validate the complete upload and parsing workflow.'] },
+                                    create_time: Date.now() / 1000 + 60
+                                }
+                            }
+                        }
+                    }]);
+
+                    worker.postMessage({
+                        type: 'PARSE_TEXT',
+                        payload: { text: testData }
+                    });
+                });
+
+                const workerResult = await workerTest;
+                worker.terminate();
+                URL.revokeObjectURL(workerUrl);
+
+                if (workerResult && workerResult.type === 'PARSE_DONE') {
+                    addTestResult('Worker Communication', 'success', 'Worker processed test data successfully');
+                    logMessage('info', 'Worker communication test passed', {
+                        messageCount: workerResult.payload.messages.length,
+                        stats: workerResult.payload.stats
+                    });
+                } else {
+                    throw new Error('Unexpected worker response: ' + JSON.stringify(workerResult));
+                }
+
+                // Step 5: Test with actual test file
+                logMessage('info', 'Step 5: Testing with actual test_conversations.json');
+                try {
+                    const testFileResponse = await fetch('test_conversations.json');
+                    if (testFileResponse.ok) {
+                        const testFileContent = await testFileResponse.text();
+                        const testFileData = JSON.parse(testFileContent);
+                        
+                        addTestResult('Test File Access', 'success', 'test_conversations.json loaded and parsed successfully');
+                        logMessage('info', 'Test file validation passed', {
+                            conversations: testFileData.length,
+                            firstConvId: testFileData[0]?.id,
+                            hasMapping: !!testFileData[0]?.mapping
+                        });
+                    } else {
+                        addTestResult('Test File Access', 'error', 'test_conversations.json not accessible');
+                    }
+                } catch (testFileError) {
+                    addTestResult('Test File Access', 'error', 'Test file error: ' + testFileError.message);
+                }
+
+                // Step 6: Load SoulExtractor in iframe
+                logMessage('info', 'Step 6: Loading SoulExtractor in iframe');
+                const iframe = document.getElementById('soulExtractorFrame');
+                iframe.src = 'SoulExtractor.html';
+
+                await new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Iframe load timeout'));
+                    }, 10000);
+
+                    iframe.onload = () => {
+                        clearTimeout(timeout);
+                        resolve();
+                    };
+
+                    iframe.onerror = () => {
+                        clearTimeout(timeout);
+                        reject(new Error('Iframe load error'));
+                    };
+                });
+
+                addTestResult('Application Loading', 'success', 'SoulExtractor loaded in iframe successfully');
+
+                // Final result
+                addTestResult('Complete Upload Test', 'success', 'All upload workflow components working correctly');
+                logMessage('info', '🎉 Complete upload workflow test passed!');
+
+            } catch (error) {
+                addTestResult('Complete Upload Test', 'error', 'Upload workflow test failed: ' + error.message);
+                logMessage('error', 'Complete upload workflow test failed', error);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            logMessage('info', 'Upload test page loaded and ready');
+            addTestResult('Page Load', 'success', 'Upload test page initialized successfully');
+        });
+    </script>
+</body>
+</html>

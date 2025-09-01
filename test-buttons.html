@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Buttons Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0a0f;
+            color: #f0f0ff;
+            padding: 2rem;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 2rem 0;
+            padding: 1rem;
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+        .test-timeline-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 0.75rem;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .test-timeline-item:hover {
+            transform: translateX(6px);
+            box-shadow: 0 8px 24px rgba(0,255,136,0.2);
+        }
+        .test-timeline-item:hover .interactive-buttons-container {
+            opacity: 1;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            background: #00ff88;
+            margin-top: 6px;
+        }
+        .interactive-buttons-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+        .button-overlay {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .interactive-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88, #ff00ff);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,255,136,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .interactive-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0,255,136,0.5);
+        }
+        .interactive-btn.loading {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .status {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            background: rgba(0,255,136,0.1);
+            border-left: 4px solid #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Interactive Buttons Test</h1>
+        
+        <div class="status">
+            <h3>✅ Implementation Status</h3>
+            <ul>
+                <li>✅ Base InteractiveButton class implemented</li>
+                <li>✅ Lightning Insights button (⚡) implemented</li>
+                <li>✅ Wisdom Distiller button (⭐) implemented</li>
+                <li>✅ Focus Laser button (🎯) implemented</li>
+                <li>✅ Viral Launcher button (🚀) implemented</li>
+                <li>✅ Emotional Thermometer button (🌡️) implemented</li>
+                <li>✅ Timeline integration with hover overlay system</li>
+                <li>✅ Enhanced modal system for complex results</li>
+                <li>✅ CSS styling and animations</li>
+                <li>✅ Caching and performance optimizations</li>
+                <li>✅ 100% backwards compatibility maintained</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Timeline Item (Hover to see buttons)</h3>
+            <div class="test-timeline-item" data-conversation-id="test-conv-1">
+                <div class="dot"></div>
+                <div style="flex: 1;">
+                    <div style="font-weight:700">Test Conversation</div>
+                    <div style="opacity:0.8">December 17, 2024, 10:30:00 AM</div>
+                    <div style="opacity:0.8; font-size:0.9rem">15 messages</div>
+                </div>
+                <div class="interactive-buttons-container">
+                    <div class="button-overlay">
+                        <button class="interactive-btn lightning-btn" data-type="lightning_insights" title="⚡ Lightning Insights">⚡</button>
+                        <button class="interactive-btn wisdom-btn" data-type="wisdom_distiller" title="⭐ Wisdom Distiller">⭐</button>
+                        <button class="interactive-btn focus-btn" data-type="focus_laser" title="🎯 Focus Laser">🎯</button>
+                        <button class="interactive-btn viral-btn" data-type="viral_launcher" title="🚀 Viral Launcher">🚀</button>
+                        <button class="interactive-btn emotion-btn" data-type="emotional_thermometer" title="🌡️ Emotional Thermometer">🌡️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Features Implemented</h3>
+            <ul>
+                <li><strong>⚡ Lightning Insights:</strong> Rapid actionable insight extraction with "Do This Now" buttons</li>
+                <li><strong>⭐ Wisdom Distiller:</strong> Shareable wisdom gem creation with quote card formatting</li>
+                <li><strong>🎯 Focus Laser:</strong> Core essence extraction and critical insight highlighting</li>
+                <li><strong>🚀 Viral Launcher:</strong> Social media content optimization and platform-specific formatting</li>
+                <li><strong>🌡️ Emotional Thermometer:</strong> Emotional journey mapping with heat visualization</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Integration Details</h3>
+            <ul>
+                <li>✅ Buttons appear as hover overlays on timeline items</li>
+                <li>✅ Integrated with existing `analysis.messages` data structure</li>
+                <li>✅ Uses existing modal system with enhanced styling</li>
+                <li>✅ Maintains compatibility with timeline pagination and filtering</li>
+                <li>✅ Implements caching for performance optimization</li>
+                <li>✅ Includes error handling and performance monitoring</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Technical Architecture</h3>
+            <ul>
+                <li><strong>Base Class:</strong> InteractiveButton with polymorphic processing</li>
+                <li><strong>Caching:</strong> ButtonCache with 5-minute TTL and 100-item limit</li>
+                <li><strong>Performance:</strong> Debounced click handling and performance monitoring</li>
+                <li><strong>Error Handling:</strong> Global error boundary for button system</li>
+                <li><strong>Styling:</strong> Consistent with existing SoulExtractor design system</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Mock test for button hover effect
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Interactive Buttons Test Page Loaded');
+            
+            // Add click handler for test buttons
+            document.addEventListener('click', function(event) {
+                const button = event.target.closest('.interactive-btn');
+                if (button) {
+                    const buttonType = button.dataset.type;
+                    alert(`${buttonType} button clicked! In the real implementation, this would:\n\n1. Extract conversation data\n2. Process content using the ${buttonType} algorithm\n3. Display results in an enhanced modal\n4. Cache results for performance`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

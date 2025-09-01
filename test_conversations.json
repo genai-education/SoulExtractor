@@ -1,0 +1,82 @@
+[
+  {
+    "id": "test-conversation-1",
+    "title": "Test Conversation",
+    "create_time": 1640995200,
+    "mapping": {
+      "node1": {
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "parts": ["Hello, can you help me with a coding problem?"]
+          },
+          "create_time": 1640995200
+        }
+      },
+      "node2": {
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "parts": ["Of course! I'd be happy to help you with your coding problem. What specific issue are you working on?"]
+          },
+          "create_time": 1640995260
+        }
+      },
+      "node3": {
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "parts": ["I'm trying to debug a JavaScript function that's not working properly."]
+          },
+          "create_time": 1640995320
+        }
+      },
+      "node4": {
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "parts": ["I can help you debug your JavaScript function. Could you please share the code that's not working? Also, let me know what you expected it to do versus what it's actually doing."]
+          },
+          "create_time": 1640995380
+        }
+      }
+    }
+  },
+  {
+    "id": "test-conversation-2", 
+    "title": "Another Test",
+    "create_time": 1640995500,
+    "mapping": {
+      "node1": {
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "parts": ["What's the best way to learn programming?"]
+          },
+          "create_time": 1640995500
+        }
+      },
+      "node2": {
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "parts": ["Learning programming effectively involves several key strategies: 1) Start with fundamentals, 2) Practice regularly with hands-on projects, 3) Read other people's code, 4) Join programming communities, and 5) Build real projects that interest you."]
+          },
+          "create_time": 1640995560
+        }
+      }
+    }
+  }
+]

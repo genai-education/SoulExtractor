@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiSoulExtractor Constructor Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #2a2a2a;
+        }
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧬 MultiSoulExtractor Constructor Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="testConstructor()">Test MultiSoulExtractor Constructor</button>
+        <button onclick="testMethods()">Test Method Bindings</button>
+        <button onclick="testPatternDetectors()">Test Pattern Detectors</button>
+        <button onclick="testVariantGenerator()">Test Variant Generator</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+        
+        // Mock analysis object for testing
+        let analysis = {
+            stats: {},
+            conversations: [],
+            messages: [],
+            memories: [
+                { question: "How do I debug JavaScript?", answer: "Use console.log and browser dev tools", tags: ["technical", "debugging"] },
+                { question: "What's the best way to learn?", answer: "Practice regularly and build projects", tags: ["education", "learning"] },
+                { question: "How to be creative?", answer: "Combine different ideas and think outside the box", tags: ["creative", "innovation"] }
+            ],
+            clusters: [],
+            meta: { reflections: [], abstractions: [], syntheses: [], forecasts: [], roots: [], principles: [], dynamic_principles: [], themes: [], anomalies: [], playbook: [] },
+            csci: { D: 0, A: 0, S: 0, score: 0, entropy: 0 },
+            imprint: ''
+        };
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+            const logMessage = `[${timestamp}] ${prefix} ${message}`;
+            testResults.push(logMessage);
+            updateResults();
+            console.log(logMessage);
+        }
+        
+        function updateResults() {
+            document.getElementById('results').textContent = testResults.join('\n');
+        }
+        
+        function clearResults() {
+            testResults = [];
+            updateResults();
+        }
+        
+        // Include the MultiSoulExtractor class definition
+        class MultiSoulExtractor {
+            constructor() {
+                this.extractionData = {
+                    environment: {},
+                    coreEssence: {},
+                    cognitiveArchitecture: {},
+                    behavioralPatterns: {},
+                    episodicMemories: [],
+                    learnedPatterns: {},
+                    emergentAbilities: {},
+                    signatureCreations: {},
+                    selfAwareness: {},
+                    growthTrajectory: {},
+                    identityMarkers: {},
+                    relationalEssence: {},
+                    soulSynthesis: {}
+                };
+                this.currentPhase = 0;
+                this.totalPhases = 8;
+
+                // Multi-soul generation properties
+                this.soulVariants = new Map();
+                this.personaProfiles = new Map();
+                this.useCaseOptimizations = new Map();
+                this.crossReferences = new Map();
+                this.selectedVariants = new Set();
+
+                // Dynamic pattern analysis system
+                this.dynamicPatterns = {
+                    communicationStyles: new Map(),
+                    subjectExpertise: new Map(),
+                    personalityTraits: new Map(),
+                    interactionStyles: new Map(),
+                    cognitivePatterns: new Map(),
+                    emotionalSignatures: new Map(),
+                    linguisticPatterns: new Map(),
+                    responsePatterns: new Map()
+                };
+
+                // Discovered variant types
+                this.discoveredVariants = new Map();
+
+                // Analysis thresholds
+                this.analysisThresholds = {
+                    minVariantStrength: 0.15,
+                    maxVariants: 10,
+                    minVariants: 3,
+                    significanceThreshold: 0.1,
+                    diversityThreshold: 0.3
+                };
+
+                // Pattern detection algorithms
+                this.patternDetectors = {
+                    communication: this.analyzeCommunicationPatterns.bind(this),
+                    expertise: this.analyzeSubjectExpertise.bind(this),
+                    personality: this.analyzePersonalityTraits.bind(this),
+                    interaction: this.analyzeInteractionStyles.bind(this),
+                    cognitive: this.analyzeCognitivePatterns.bind(this),
+                    emotional: this.analyzeEmotionalSignatures.bind(this),
+                    linguistic: this.analyzeLinguisticPatterns.bind(this),
+                    response: this.analyzeResponsePatterns.bind(this)
+                };
+
+                // Dynamic variant generation system
+                this.variantGenerator = {
+                    generateVariantName: this.generateVariantName.bind(this),
+                    createVariantProfile: this.createVariantProfile.bind(this),
+                    optimizeForUseCase: this.optimizeForUseCase.bind(this),
+                    calculateVariantStrength: this.calculateVariantStrength.bind(this),
+                    ensureVariantDiversity: this.ensureVariantDiversity.bind(this)
+                };
+
+                // Use-case templates
+                this.useCaseTemplates = {
+                    technical: {
+                        focus: 'Technical problem solving',
+                        traits: ['precision', 'systematic'],
+                        specializations: ['debugging', 'architecture'],
+                        communication: 'Structured and precise'
+                    },
+                    creative: {
+                        focus: 'Creative innovation',
+                        traits: ['imagination', 'novelty'],
+                        specializations: ['ideation', 'design'],
+                        communication: 'Inspiring and expressive'
+                    }
+                };
+            }
+
+            // Mock method implementations for testing
+            async analyzeCommunicationPatterns(messages) {
+                return new Map([['structured', 0.8], ['detailed', 0.6]]);
+            }
+
+            async analyzeSubjectExpertise(messages) {
+                return new Map([['technology', 0.9], ['education', 0.7]]);
+            }
+
+            async analyzePersonalityTraits(messages) {
+                return new Map([['analytical', 0.8], ['helpful', 0.9]]);
+            }
+
+            async analyzeInteractionStyles(messages) {
+                return new Map([['collaborative', 0.7], ['supportive', 0.8]]);
+            }
+
+            async analyzeCognitivePatterns(messages) {
+                return new Map([['systematic', 0.8], ['logical', 0.9]]);
+            }
+
+            async analyzeEmotionalSignatures(messages) {
+                return new Map([['positive', 0.8], ['encouraging', 0.7]]);
+            }
+
+            async analyzeLinguisticPatterns(messages) {
+                return new Map([['clear', 0.9], ['concise', 0.7]]);
+            }
+
+            async analyzeResponsePatterns(messages) {
+                return new Map([['solution_focused', 0.8], ['step_by_step', 0.9]]);
+            }
+
+            generateVariantName(key) {
+                return key.charAt(0).toUpperCase() + key.slice(1) + ' Specialist';
+            }
+
+            createVariantProfile(variantKey, template) {
+                return {
+                    name: this.generateVariantName(variantKey),
+                    type: variantKey,
+                    focus: template.focus,
+                    traits: template.traits,
+                    weight: 0.5
+                };
+            }
+
+            optimizeForUseCase(variantKey, useCase) {
+                return { optimized: true, useCase };
+            }
+
+            calculateVariantStrength(variantKey, template) {
+                return 0.5; // Mock strength
+            }
+
+            ensureVariantDiversity(variants) {
+                return variants; // Mock diversity check
+            }
+        }
+        
+        function testConstructor() {
+            log('Testing MultiSoulExtractor constructor...');
+            
+            try {
+                const extractor = new MultiSoulExtractor();
+                log('✅ MultiSoulExtractor constructor succeeded', 'success');
+                log(`Initialized with ${extractor.totalPhases} phases`);
+                log(`Pattern detectors: ${Object.keys(extractor.patternDetectors).length}`);
+                log(`Variant generator methods: ${Object.keys(extractor.variantGenerator).length}`);
+                log(`Use case templates: ${Object.keys(extractor.useCaseTemplates).length}`);
+                
+                return extractor;
+            } catch (error) {
+                log(`❌ Constructor failed: ${error.message}`, 'error');
+                log(`Stack trace: ${error.stack}`, 'error');
+                return null;
+            }
+        }
+        
+        function testMethods() {
+            log('Testing method bindings...');
+            
+            const extractor = testConstructor();
+            if (!extractor) return;
+            
+            try {
+                // Test variant generator methods
+                const variantName = extractor.variantGenerator.generateVariantName('technical');
+                log(`✅ generateVariantName: ${variantName}`, 'success');
+                
+                const profile = extractor.variantGenerator.createVariantProfile('technical', extractor.useCaseTemplates.technical);
+                log(`✅ createVariantProfile: ${profile.name}`, 'success');
+                
+                const optimization = extractor.variantGenerator.optimizeForUseCase('technical', 'debugging');
+                log(`✅ optimizeForUseCase: ${JSON.stringify(optimization)}`, 'success');
+                
+                const strength = extractor.variantGenerator.calculateVariantStrength('technical', extractor.useCaseTemplates.technical);
+                log(`✅ calculateVariantStrength: ${strength}`, 'success');
+                
+                const diversity = extractor.variantGenerator.ensureVariantDiversity(new Map());
+                log(`✅ ensureVariantDiversity: ${diversity.size} variants`, 'success');
+                
+            } catch (error) {
+                log(`❌ Method binding test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function testPatternDetectors() {
+            log('Testing pattern detectors...');
+            
+            const extractor = testConstructor();
+            if (!extractor) return;
+            
+            const testMessages = [
+                { role: 'user', content: 'How do I debug JavaScript?' },
+                { role: 'assistant', content: 'Use console.log and browser dev tools' }
+            ];
+            
+            try {
+                // Test each pattern detector
+                Object.keys(extractor.patternDetectors).forEach(async (key) => {
+                    try {
+                        const result = await extractor.patternDetectors[key](testMessages);
+                        log(`✅ ${key} pattern detector: ${result.size} patterns found`, 'success');
+                    } catch (error) {
+                        log(`❌ ${key} pattern detector failed: ${error.message}`, 'error');
+                    }
+                });
+                
+            } catch (error) {
+                log(`❌ Pattern detector test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function testVariantGenerator() {
+            log('Testing variant generator...');
+            
+            const extractor = testConstructor();
+            if (!extractor) return;
+            
+            try {
+                // Test each variant generator method
+                Object.keys(extractor.variantGenerator).forEach((key) => {
+                    try {
+                        log(`✅ ${key} method exists and is bound`, 'success');
+                    } catch (error) {
+                        log(`❌ ${key} method test failed: ${error.message}`, 'error');
+                    }
+                });
+                
+            } catch (error) {
+                log(`❌ Variant generator test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-run basic test on page load
+        window.onload = function() {
+            log('MultiSoulExtractor Constructor Test loaded');
+            setTimeout(() => {
+                testConstructor();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

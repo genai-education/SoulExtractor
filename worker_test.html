@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulExtractor Worker Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-panel { background: white; margin: 20px 0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #28a745; background: #d4edda; }
+        .error { border-left: 4px solid #dc3545; background: #f8d7da; }
+        .warning { border-left: 4px solid #ffc107; background: #fff3cd; }
+        .info { border-left: 4px solid #17a2b8; background: #d1ecf1; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .console { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; height: 400px; overflow-y: auto; font-size: 12px; }
+        .status { padding: 8px 12px; border-radius: 4px; margin: 5px 0; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 SoulExtractor Worker Regex Test</h1>
+        
+        <div class="test-panel info">
+            <h2>🎯 Test Objective</h2>
+            <p>This test specifically validates that the Web Worker initializes correctly without regex syntax errors and can process the test JSON file.</p>
+            <button onclick="testWorkerRegex()" id="testBtn">🚀 Test Worker Regex Fix</button>
+            <button onclick="clearConsole()">🧹 Clear Console</button>
+        </div>
+
+        <div class="test-panel">
+            <h2>📊 Test Results</h2>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-panel">
+            <h2>🖥️ Console Output</h2>
+            <div class="console" id="consoleOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        let consoleMessages = [];
+        let testResults = [];
+
+        function logMessage(level, message, data = null) {
+            const timestamp = new Date().toISOString().split('T')[1].slice(0, -1);
+            const logEntry = `[${timestamp}] [${level.toUpperCase()}] ${message}`;
+            consoleMessages.push(logEntry);
+            
+            if (data) {
+                consoleMessages.push(`    Data: ${JSON.stringify(data, null, 2)}`);
+            }
+            
+            updateConsoleDisplay();
+            console[level.toLowerCase()](message, data);
+        }
+
+        function updateConsoleDisplay() {
+            const console = document.getElementById('consoleOutput');
+            console.innerHTML = consoleMessages.join('\n');
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function addTestResult(name, status, message, details = null) {
+            testResults.push({ name, status, message, details });
+            updateTestResults();
+        }
+
+        function updateTestResults() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = testResults.map(test => `
+                <div class="status ${test.status}">
+                    <strong>${test.name}</strong>: ${test.message}
+                    ${test.details ? `<br><small>${test.details}</small>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function clearConsole() {
+            consoleMessages = [];
+            testResults = [];
+            updateConsoleDisplay();
+            updateTestResults();
+        }
+
+        async function testWorkerRegex() {
+            const testBtn = document.getElementById('testBtn');
+            testBtn.disabled = true;
+            testBtn.textContent = '🔄 Testing...';
+            
+            clearConsole();
+            logMessage('info', 'Starting Worker Regex Test');
+            
+            try {
+                // Test 1: Extract worker code from SoulExtractor.html
+                logMessage('info', 'Test 1: Extracting worker code from SoulExtractor.html');
+                const response = await fetch('SoulExtractor.html');
+                const content = await response.text();
+                
+                // Extract the worker code
+                const workerCodeMatch = content.match(/const workerCode = `([^`]+)`;/s);
+                if (!workerCodeMatch) {
+                    throw new Error('Could not extract worker code from SoulExtractor.html');
+                }
+                
+                const workerCode = workerCodeMatch[1];
+                logMessage('info', 'Worker code extracted successfully', { 
+                    length: workerCode.length,
+                    preview: workerCode.slice(0, 100) + '...'
+                });
+                addTestResult('Worker Code Extraction', 'success', 'Successfully extracted worker code from SoulExtractor.html');
+
+                // Test 2: Create worker blob and check for syntax errors
+                logMessage('info', 'Test 2: Creating worker blob and testing for syntax errors');
+                
+                let blob, workerUrl, worker;
+                try {
+                    blob = new Blob([workerCode], {type: 'application/javascript'});
+                    workerUrl = URL.createObjectURL(blob);
+                    logMessage('info', 'Worker blob created successfully', { 
+                        size: blob.size,
+                        url: workerUrl.slice(0, 50) + '...'
+                    });
+                    addTestResult('Worker Blob Creation', 'success', `Worker blob created (${blob.size} bytes)`);
+                } catch (blobError) {
+                    throw new Error(`Failed to create worker blob: ${blobError.message}`);
+                }
+
+                // Test 3: Initialize worker and test for runtime errors
+                logMessage('info', 'Test 3: Initializing worker and testing for runtime errors');
+                
+                const workerInitPromise = new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Worker initialization timeout after 10 seconds'));
+                    }, 10000);
+
+                    try {
+                        worker = new Worker(workerUrl);
+                        
+                        worker.onerror = (error) => {
+                            clearTimeout(timeout);
+                            reject(new Error(`Worker error: ${error.message} at ${error.filename}:${error.lineno}:${error.colno}`));
+                        };
+
+                        worker.onmessage = (e) => {
+                            clearTimeout(timeout);
+                            logMessage('info', 'Worker message received', e.data);
+                            resolve(e.data);
+                        };
+
+                        // Send a test message to verify worker is functioning
+                        logMessage('info', 'Sending test message to worker');
+                        worker.postMessage({
+                            type: 'PARSE_TEXT',
+                            payload: {
+                                text: JSON.stringify([{
+                                    id: 'test',
+                                    title: 'Test Conversation',
+                                    mapping: {
+                                        node1: {
+                                            message: {
+                                                author: { role: 'user' },
+                                                content: { parts: ['Test message with regex patterns: hello@example.com and 123-456-7890'] },
+                                                create_time: 1640995200
+                                            }
+                                        }
+                                    }
+                                }])
+                            }
+                        });
+
+                    } catch (initError) {
+                        clearTimeout(timeout);
+                        reject(new Error(`Worker initialization failed: ${initError.message}`));
+                    }
+                });
+
+                const workerResult = await workerInitPromise;
+                
+                if (workerResult && workerResult.type === 'PARSE_DONE') {
+                    logMessage('info', 'Worker successfully processed test data', workerResult.payload);
+                    addTestResult('Worker Initialization', 'success', 'Worker initialized and processed test data successfully');
+                    addTestResult('Regex Fix Verification', 'success', 'All regex patterns are working correctly in worker');
+                } else {
+                    throw new Error('Worker returned unexpected result: ' + JSON.stringify(workerResult));
+                }
+
+                // Test 4: Test specific regex functions
+                logMessage('info', 'Test 4: Testing specific regex functions in worker');
+                
+                const regexTestPromise = new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Regex test timeout'));
+                    }, 5000);
+
+                    worker.onmessage = (e) => {
+                        if (e.data.type === 'ANALYSIS_DONE') {
+                            clearTimeout(timeout);
+                            resolve(e.data);
+                        }
+                    };
+
+                    worker.postMessage({
+                        type: 'ANALYZE_MESSAGES',
+                        payload: {
+                            messages: [
+                                {
+                                    role: 'user',
+                                    content: 'How do I fix regex patterns in JavaScript?',
+                                    ts: 1640995200,
+                                    convId: 'test',
+                                    title: 'Test'
+                                },
+                                {
+                                    role: 'assistant',
+                                    content: 'You can fix regex patterns by using the RegExp constructor or escaping special characters properly.',
+                                    ts: 1640995260,
+                                    convId: 'test',
+                                    title: 'Test'
+                                }
+                            ]
+                        }
+                    });
+                });
+
+                const analysisResult = await regexTestPromise;
+                logMessage('info', 'Worker analysis completed successfully', {
+                    memories: analysisResult.payload.memories.length,
+                    clusters: analysisResult.payload.clusters.length
+                });
+                addTestResult('Regex Function Test', 'success', `Analysis completed with ${analysisResult.payload.memories.length} memories and ${analysisResult.payload.clusters.length} clusters`);
+
+                // Cleanup
+                if (worker) {
+                    worker.terminate();
+                    logMessage('info', 'Worker terminated successfully');
+                }
+                if (workerUrl) {
+                    URL.revokeObjectURL(workerUrl);
+                    logMessage('info', 'Worker URL revoked');
+                }
+
+                addTestResult('Overall Test', 'success', 'All regex syntax errors have been fixed and worker is functioning correctly');
+                logMessage('info', '✅ All tests passed! Worker regex fix is successful.');
+
+            } catch (error) {
+                addTestResult('Worker Regex Test', 'error', `Test failed: ${error.message}`);
+                logMessage('error', 'Worker regex test failed', error);
+                
+                // Cleanup on error
+                try {
+                    if (worker) worker.terminate();
+                    if (workerUrl) URL.revokeObjectURL(workerUrl);
+                } catch (cleanupError) {
+                    logMessage('warn', 'Cleanup error', cleanupError);
+                }
+            } finally {
+                testBtn.disabled = false;
+                testBtn.textContent = '🚀 Test Worker Regex Fix';
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            logMessage('info', 'Worker regex test page loaded and ready');
+        });
+    </script>
+</body>
+</html>
